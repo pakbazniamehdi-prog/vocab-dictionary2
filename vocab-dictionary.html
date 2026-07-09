@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>واژه‌نامه من</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&family=Lora:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root{
+  --ink:#171F38;
+  --ink-soft:#232C4C;
+  --paper:#F3E9D2;
+  --paper-dim:#E9DCBE;
+  --gold:#C9A227;
+  --gold-soft:#E8CE7B;
+  --teal:#2F6E68;
+  --teal-soft:#DCEAE7;
+  --rose:#A63D40;
+  --rose-soft:#F3DEDD;
+  --text-dark:#241C10;
+  --text-mute:#6b6248;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--paper);
+  font-family:'Vazirmatn', sans-serif;
+  min-height:100vh;
+  padding:32px 16px 80px;
+}
+
+.wrap{max-width:760px;margin:0 auto;position:relative;}
+
+.corner{position:absolute;width:46px;height:46px;opacity:.85;pointer-events:none;}
+.corner svg{width:100%;height:100%;}
+.corner.tl{top:-6px;right:-6px;}
+.corner.tr{top:-6px;left:-6px;transform:scaleX(-1);}
+.corner.bl{bottom:-6px;right:-6px;transform:scaleY(-1);}
+.corner.br{bottom:-6px;left:-6px;transform:scale(-1,-1);}
+
+header{text-align:center;margin-bottom:36px;position:relative;padding:18px 10px;}
+header h1{
+  font-size:34px;font-weight:900;margin:0 0 6px;
+  color:var(--gold-soft);
+  letter-spacing:.5px;
+}
+header p{margin:0;color:#B9BFD8;font-size:14px;}
+
+.card{
+  background:var(--paper);
+  color:var(--text-dark);
+  border-radius:14px;
+  padding:26px 24px;
+  position:relative;
+  margin-bottom:28px;
+  border:1px solid var(--gold-soft);
+}
+
+.search-row{display:flex;gap:10px;margin-bottom:6px;}
+input[type=text]{
+  flex:1;
+  padding:12px 14px;
+  border-radius:10px;
+  border:1.5px solid var(--paper-dim);
+  background:#fff;
+  font-family:'Vazirmatn',sans-serif;
+  font-size:16px;
+  color:var(--text-dark);
+  outline:none;
+}
+input[type=text]:focus{border-color:var(--gold);}
+
+button{
+  font-family:'Vazirmatn',sans-serif;
+  cursor:pointer;
+  border:none;
+  border-radius:10px;
+  padding:12px 18px;
+  font-size:15px;
+  font-weight:500;
+  transition:transform .12s ease, opacity .12s ease;
+}
+button:active{transform:scale(.96);}
+.btn-gold{background:var(--gold);color:var(--text-dark);}
+.btn-teal{background:var(--teal);color:var(--teal-soft);}
+.btn-outline{background:transparent;border:1.5px solid var(--text-mute);color:var(--text-dark);}
+.btn-rose{background:var(--rose);color:#fff;}
+button:disabled{opacity:.5;cursor:default;}
+
+.hint{font-size:12.5px;color:var(--text-mute);margin:4px 2px 0;}
+
+#result{margin-top:20px;}
+.word-title{
+  font-family:'Lora',serif;
+  font-size:30px;
+  font-weight:600;
+  margin:0;
+  color:var(--text-dark);
+}
+.phon{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--text-mute);margin:4px 0 12px;}
+.pill{
+  display:inline-block;
+  background:var(--teal-soft);
+  color:var(--teal);
+  font-size:12.5px;
+  font-weight:500;
+  padding:4px 12px;
+  border-radius:20px;
+  margin-bottom:14px;
+}
+.def-fa{font-size:17px;line-height:2;margin:0 0 14px;}
+.example-box{
+  background:var(--paper-dim);
+  border-right:3px solid var(--gold);
+  border-radius:8px;
+  padding:12px 16px;
+  margin-bottom:10px;
+}
+.example-box .num{font-size:11.5px;color:var(--text-mute);margin:0 0 4px;}
+.example-box p{margin:0 0 6px;font-family:'Lora',serif;font-style:italic;font-size:15.5px;}
+.example-box p.fa{font-family:'Vazirmatn',sans-serif;font-style:normal;color:var(--text-mute);font-size:14.5px;}
+.img-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(90px,1fr));
+  gap:8px;
+  margin:14px 0 18px;
+}
+.img-grid img{
+  width:100%;height:90px;object-fit:cover;border-radius:8px;
+  border:1px solid var(--paper-dim);background:#ddd;
+}
+.img-grid .imgs-loading, .img-grid .imgs-empty{
+  grid-column:1/-1;font-size:13px;color:var(--text-mute);text-align:center;padding:10px 0;
+}
+.actions{display:flex;gap:10px;flex-wrap:wrap;}
+
+.error{color:var(--rose);font-size:14px;margin-top:10px;}
+.loading{color:var(--text-mute);font-size:14px;margin-top:14px;}
+
+section.panel{
+  background:var(--ink-soft);
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:22px;
+  border:1px solid #38416A;
+}
+section.panel h2{
+  font-size:18px;margin:0 0 14px;color:var(--gold-soft);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.boxrow{display:flex;gap:8px;margin-bottom:16px;}
+.boxcell{
+  flex:1;background:var(--ink);border:1px solid #38416A;border-radius:10px;
+  padding:10px 4px;text-align:center;
+}
+.boxcell .n{font-size:20px;font-weight:700;color:var(--gold-soft);}
+.boxcell .l{font-size:11px;color:#9AA2C0;margin-top:2px;}
+
+.notebook-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;}
+.nb-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--ink);border:1px solid #38416A;border-radius:9px;
+  padding:9px 13px;
+}
+.nb-item .w{font-family:'Lora',serif;font-size:15px;}
+.nb-item .meta{font-size:11.5px;color:#9AA2C0;margin-top:2px;}
+.nb-item button{padding:6px 10px;font-size:13px;}
+.empty{color:#9AA2C0;font-size:14px;text-align:center;padding:20px 0;}
+
+.flash{
+  background:var(--paper);color:var(--text-dark);
+  border-radius:14px;padding:30px 24px;text-align:center;
+  border:1px solid var(--gold-soft);
+}
+.flash .front-word{font-family:'Lora',serif;font-size:32px;font-weight:600;margin-bottom:8px;}
+.flash .front-phon{font-family:'JetBrains Mono',monospace;color:var(--text-mute);font-size:14px;margin-bottom:20px;}
+.flash .back{margin-top:18px;padding-top:18px;border-top:1px dashed var(--paper-dim);text-align:right;}
+.flash-actions{display:flex;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap;}
+.progress{font-size:13px;color:var(--text-mute);margin-bottom:6px;}
+
+@media (max-width:480px){
+  header h1{font-size:26px;}
+  .word-title{font-size:24px;}
+  .boxrow{flex-wrap:wrap;}
+  .boxcell{min-width:28%;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="corner tl"><svg viewBox="0 0 46 46"><path d="M2 44 C2 20 20 2 44 2" fill="none" stroke="#C9A227" stroke-width="2"/><circle cx="2" cy="44" r="3" fill="#C9A227"/><circle cx="44" cy="2" r="3" fill="#C9A227"/></svg></div>
+  <div class="corner tr"><svg viewBox="0 0 46 46"><path d="M2 44 C2 20 20 2 44 2" fill="none" stroke="#C9A227" stroke-width="2"/><circle cx="2" cy="44" r="3" fill="#C9A227"/><circle cx="44" cy="2" r="3" fill="#C9A227"/></svg></div>
+  <h1>واژه‌نامه من</h1>
+  <p>معنی، نوع کلمه، مثال در جمله، تلفظ صوتی — و یادگیری با جعبه‌ی لایتنر</p>
+</header>
+
+<div class="card">
+  <div class="corner bl"><svg viewBox="0 0 46 46"><path d="M2 44 C2 20 20 2 44 2" fill="none" stroke="#C9A227" stroke-width="1.5"/></svg></div>
+  <div class="corner br"><svg viewBox="0 0 46 46"><path d="M2 44 C2 20 20 2 44 2" fill="none" stroke="#C9A227" stroke-width="1.5"/></svg></div>
+
+  <div class="search-row">
+    <input type="text" id="wordInput" placeholder="یک کلمه بنویس (فارسی یا هر زبان دیگر)…">
+    <button class="btn-gold" id="searchBtn">جستجو</button>
+  </div>
+  <p class="hint">مثلا: apple ، سرگردان ، ephemeral ، دلتنگ</p>
+
+  <div id="loadingMsg" class="loading" style="display:none;">در حال آماده‌سازی توضیح…</div>
+  <div id="errorMsg" class="error" style="display:none;"></div>
+
+  <div id="result" style="display:none;">
+    <h2 class="word-title" id="rWord"></h2>
+    <div class="phon" id="rPhon"></div>
+    <span class="pill" id="rPos"></span>
+    <p class="def-fa" id="rDefFa"></p>
+    <div id="rExamplesWrap"></div>
+    <div id="rImagesWrap" class="img-grid"></div>
+    <div class="actions">
+      <button class="btn-teal" id="listenBtn">🔊 بشنو</button>
+      <button class="btn-outline" id="addBtn">+ افزودن به دفترچه</button>
+    </div>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>جعبه‌ی لایتنر <span id="dueCount" style="font-size:12px;color:#9AA2C0;font-weight:400;"></span></h2>
+  <div class="boxrow" id="boxRow"></div>
+  <button class="btn-gold" id="trainBtn" style="width:100%;">شروع تمرین کلمات آماده</button>
+</section>
+
+<section class="panel">
+  <h2>دفترچه‌ی من</h2>
+  <div class="notebook-list" id="nbList"></div>
+</section>
+
+<div id="trainerArea"></div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'vocab-notebook-v1';
+let notebook = [];
+let trainerQueue = [];
+let trainerIndex = 0;
+let flipped = false;
+
+const intervalDays = {1:1, 2:2, 3:4, 4:8, 5:16};
+
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function addDays(iso, days){
+  const d = new Date(iso);
+  d.setDate(d.getDate()+days);
+  return d.toISOString().slice(0,10);
+}
+
+async function loadNotebook(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY);
+    notebook = res ? JSON.parse(res.value) : [];
+  }catch(e){
+    notebook = [];
+  }
+  renderNotebook();
+  renderBoxes();
+}
+
+async function saveNotebook(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(notebook));
+  }catch(e){
+    console.error('storage error', e);
+  }
+}
+
+function renderBoxes(){
+  const row = document.getElementById('boxRow');
+  row.innerHTML = '';
+  for(let b=1;b<=5;b++){
+    const count = notebook.filter(w=>w.box===b).length;
+    const cell = document.createElement('div');
+    cell.className = 'boxcell';
+    cell.innerHTML = `<div class="n">${count}</div><div class="l">جعبه ${b}</div>`;
+    row.appendChild(cell);
+  }
+  const due = notebook.filter(w=>w.nextReview<=todayISO()).length;
+  document.getElementById('dueCount').textContent = due>0 ? `(${due} کلمه آماده‌ی مرور)` : '(چیزی برای مرور نیست)';
+  document.getElementById('trainBtn').disabled = due===0;
+}
+
+function renderNotebook(){
+  const list = document.getElementById('nbList');
+  list.innerHTML = '';
+  if(notebook.length===0){
+    list.innerHTML = '<div class="empty">هنوز کلمه‌ای اضافه نکرده‌ای. یک کلمه جستجو کن و آن را اضافه کن.</div>';
+    return;
+  }
+  notebook.slice().reverse().forEach(w=>{
+    const row = document.createElement('div');
+    row.className = 'nb-item';
+    row.innerHTML = `
+      <div>
+        <div class="w">${w.word}</div>
+        <div class="meta">جعبه ${w.box} · مرور بعدی: ${w.nextReview}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-teal" data-speak="${encodeURIComponent(w.word)}" data-lang="${w.language}">🔊</button>
+        <button class="btn-outline" data-remove="${w.word}">حذف</button>
+      </div>`;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('[data-speak]').forEach(btn=>{
+    btn.addEventListener('click', ()=> speak(decodeURIComponent(btn.dataset.speak), btn.dataset.lang));
+  });
+  list.querySelectorAll('[data-remove]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      notebook = notebook.filter(w=>w.word!==btn.dataset.remove);
+      await saveNotebook();
+      renderNotebook();
+      renderBoxes();
+    });
+  });
+}
+
+function speak(text, language){
+  if(!('speechSynthesis' in window)) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = (language==='persian' || language==='farsi' || language==='fa') ? 'fa-IR' : 'en-US';
+  utter.rate = 0.92;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+
+let currentEntry = null;
+
+async function fetchImages(term){
+  const wrap = document.getElementById('rImagesWrap');
+  wrap.innerHTML = '<div class="imgs-loading">در حال یافتن تصویر…</div>';
+  try{
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(term)}&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=300&format=json&origin=*`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    const imgs = pages
+      .map(p=> p.imageinfo && p.imageinfo[0] ? p.imageinfo[0].thumburl : null)
+      .filter(Boolean)
+      .filter(u=> /\.(jpg|jpeg|png|webp)$/i.test(u));
+    wrap.innerHTML = '';
+    if(imgs.length===0){
+      wrap.innerHTML = '<div class="imgs-empty">تصویری پیدا نشد</div>';
+      return;
+    }
+    imgs.slice(0,5).forEach(src=>{
+      const im = document.createElement('img');
+      im.src = src;
+      im.alt = term;
+      im.loading = 'lazy';
+      wrap.appendChild(im);
+    });
+  }catch(e){
+    wrap.innerHTML = '<div class="imgs-empty">تصویری پیدا نشد</div>';
+  }
+}
+
+async function lookupWord(word){
+  const loadingEl = document.getElementById('loadingMsg');
+  const errorEl = document.getElementById('errorMsg');
+  const resultEl = document.getElementById('result');
+  errorEl.style.display = 'none';
+  resultEl.style.display = 'none';
+  loadingEl.style.display = 'block';
+
+  const prompt = `برای کلمه‌ی زیر یک ورودی دیکشنری بساز: "${word}"
+فقط یک آبجکت JSON معتبر برگردان، بدون هیچ توضیح اضافه، بدون فنس مارک‌داون، دقیقا با این ساختار:
+{"word":"شکل درست کلمه","language":"persian یا english یا سایر زبان‌ها به انگلیسی","pronunciation":"آوانگاری تلفظ با حروف لاتین","partOfSpeech":"نوع دستوری کلمه به فارسی مثل: اسم، فعل، صفت، قید، حرف اضافه","definitionFa":"توضیح کوتاه و روشن به زبان فارسی","searchTermEn":"معادل انگلیسی ساده‌ی این کلمه یا مفهوم آن، فقط برای جستجوی تصویر، حتی اگر خود کلمه انگلیسی باشد همینو تکرار کن","examples":[{"sentence":"جمله‌ی نمونه‌ی اول به زبان اصلی کلمه","fa":"ترجمه‌ی فارسی جمله‌ی اول"},{"sentence":"جمله‌ی نمونه‌ی دوم","fa":"ترجمه‌ی فارسی دوم"},{"sentence":"جمله‌ی نمونه‌ی سوم","fa":"ترجمه‌ی فارسی سوم"},{"sentence":"جمله‌ی نمونه‌ی چهارم","fa":"ترجمه‌ی فارسی چهارم"},{"sentence":"جمله‌ی نمونه‌ی پنجم","fa":"ترجمه‌ی فارسی پنجم"}]}
+هر ۵ جمله باید متفاوت از هم باشند و کاربردهای مختلف کلمه را نشان دهند.`;
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{role:"user", content: prompt}]
+      })
+    });
+    const data = await response.json();
+    let text = (data.content || []).map(b=>b.text||'').join('');
+    text = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(text);
+
+    currentEntry = parsed;
+    document.getElementById('rWord').textContent = parsed.word;
+    document.getElementById('rPhon').textContent = parsed.pronunciation || '';
+    document.getElementById('rPos').textContent = parsed.partOfSpeech || '';
+    document.getElementById('rDefFa').textContent = parsed.definitionFa || '';
+
+    const exWrap = document.getElementById('rExamplesWrap');
+    exWrap.innerHTML = '';
+    (parsed.examples || []).forEach((ex, i)=>{
+      const box = document.createElement('div');
+      box.className = 'example-box';
+      box.innerHTML = `<p class="num">مثال ${i+1}</p><p>${ex.sentence||''}</p><p class="fa">${ex.fa||''}</p>`;
+      exWrap.appendChild(box);
+    });
+
+    resultEl.style.display = 'block';
+    fetchImages(parsed.searchTermEn || parsed.word);
+  }catch(e){
+    errorEl.textContent = 'مشکلی پیش آمد؛ لطفا دوباره امتحان کن.';
+    errorEl.style.display = 'block';
+  }finally{
+    loadingEl.style.display = 'none';
+  }
+}
+
+document.getElementById('searchBtn').addEventListener('click', ()=>{
+  const w = document.getElementById('wordInput').value.trim();
+  if(w) lookupWord(w);
+});
+document.getElementById('wordInput').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){
+    const w = e.target.value.trim();
+    if(w) lookupWord(w);
+  }
+});
+
+document.getElementById('listenBtn').addEventListener('click', ()=>{
+  if(currentEntry) speak(currentEntry.word, currentEntry.language);
+});
+
+document.getElementById('addBtn').addEventListener('click', async ()=>{
+  if(!currentEntry) return;
+  if(notebook.some(w=>w.word===currentEntry.word)) return;
+  notebook.push({
+    word: currentEntry.word,
+    language: currentEntry.language,
+    pronunciation: currentEntry.pronunciation,
+    partOfSpeech: currentEntry.partOfSpeech,
+    definitionFa: currentEntry.definitionFa,
+    searchTermEn: currentEntry.searchTermEn || currentEntry.word,
+    examples: currentEntry.examples || [],
+    box: 1,
+    nextReview: todayISO(),
+    added: todayISO()
+  });
+  await saveNotebook();
+  renderNotebook();
+  renderBoxes();
+});
+
+document.getElementById('trainBtn').addEventListener('click', startTraining);
+
+function startTraining(){
+  trainerQueue = notebook.filter(w=>w.nextReview<=todayISO());
+  trainerIndex = 0;
+  flipped = false;
+  renderTrainer();
+}
+
+function renderTrainer(){
+  const area = document.getElementById('trainerArea');
+  if(trainerIndex >= trainerQueue.length){
+    area.innerHTML = trainerQueue.length>0 ? `<div class="flash"><p>تمرین امروز تمام شد. آفرین! 🎉</p></div>` : '';
+    return;
+  }
+  const w = trainerQueue[trainerIndex];
+  area.innerHTML = `
+    <div class="flash">
+      <div class="progress">کلمه ${trainerIndex+1} از ${trainerQueue.length}</div>
+      <div class="front-word">${w.word}</div>
+      <div class="front-phon">${w.pronunciation||''}</div>
+      ${flipped ? `
+        <div class="back">
+          <span class="pill">${w.partOfSpeech||''}</span>
+          <p class="def-fa">${w.definitionFa||''}</p>
+          ${(w.examples||[]).map((ex,i)=>`
+            <div class="example-box">
+              <p class="num">مثال ${i+1}</p>
+              <p>${ex.sentence||''}</p>
+              <p class="fa">${ex.fa||''}</p>
+            </div>`).join('')}
+        </div>
+        <div class="flash-actions">
+          <button class="btn-rose" id="wrongBtn">اشتباه گفتم</button>
+          <button class="btn-teal" id="rightBtn">درست گفتم</button>
+        </div>
+      ` : `
+        <div class="flash-actions">
+          <button class="btn-outline" id="speakFlash">🔊 بشنو</button>
+          <button class="btn-gold" id="flipBtn">نمایش پاسخ</button>
+        </div>
+      `}
+    </div>`;
+
+  if(!flipped){
+    document.getElementById('flipBtn').addEventListener('click', ()=>{
+      flipped = true;
+      renderTrainer();
+    });
+    document.getElementById('speakFlash').addEventListener('click', ()=> speak(w.word, w.language));
+  } else {
+    document.getElementById('rightBtn').addEventListener('click', ()=> gradeWord(w, true));
+    document.getElementById('wrongBtn').addEventListener('click', ()=> gradeWord(w, false));
+  }
+}
+
+async function gradeWord(w, correct){
+  const idx = notebook.findIndex(n=>n.word===w.word);
+  if(idx>-1){
+    if(correct){
+      notebook[idx].box = Math.min(5, notebook[idx].box+1);
+    } else {
+      notebook[idx].box = 1;
+    }
+    notebook[idx].nextReview = addDays(todayISO(), intervalDays[notebook[idx].box]);
+    await saveNotebook();
+  }
+  trainerIndex++;
+  flipped = false;
+  renderTrainer();
+  renderBoxes();
+  renderNotebook();
+}
+
+loadNotebook();
+</script>
+</body>
+</html>
